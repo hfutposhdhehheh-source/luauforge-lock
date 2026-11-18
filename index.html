@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0910">
 <title>LuauForge-Lock • Secure Raw Delivery</title>
 <style>
 :root{--bg:#0a0910;--glass:rgba(24,22,38,.62);--bd:rgba(255,255,255,.09);--a:#ff5e14;--a2:#ff2a6d;--a3:#7c5cff;--t:#fff;--m:#a39fbd;--ok:#00e0c6;--err:#ff4d6d}
@@ -77,11 +78,50 @@ input:focus,select:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 3
 .item .mt{font-size:11px;color:var(--m);margin:4px 0 10px}
 .tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:99px;margin-right:4px;background:rgba(124,92,255,.18);color:#c3b5ff}
 .tag.off{background:rgba(255,77,109,.18);color:#ff9fb2}.tag.on{background:rgba(0,224,198,.15);color:var(--ok)}
+.usr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd);font-size:12px}.usr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{text-align:center;color:var(--m);padding:34px 10px;font-size:13px}
 .empty div{font-size:40px;margin-bottom:8px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);padding:11px 18px;border-radius:12px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;background:rgba(30,27,46,.95);border:1px solid var(--bd);z-index:60;max-width:90%}
 .toast.show{opacity:1;transform:translate(-50%,0)}.toast.err{border-color:var(--err);color:#ff9fb2}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== LUXURY LAYER ===== */
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes spin{to{--ang:360deg}}
+@keyframes rp{to{transform:scale(4);opacity:0}}
+@keyframes gold{to{background-position:200% 50%}}
+@keyframes flo{50%{transform:translateY(-3px)}}
+::selection{background:var(--a);color:#fff}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:linear-gradient(var(--a),var(--a2));border-radius:9px}::-webkit-scrollbar-track{background:transparent}
+.aurora::before{content:"";position:absolute;inset:0;z-index:1;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.aurora::after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(0,0,0,.6))}
+.glass:not(.tabs){position:relative}
+.glass{background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--a) 15%,transparent),transparent 62%),var(--glass);box-shadow:0 14px 50px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07);transition:transform .25s,border-color .25s}
+.item:hover,.st:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--a) 45%,transparent)}
+.gb::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:1;background:conic-gradient(from var(--ang),transparent 0 62%,var(--a) 80%,var(--a2) 90%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;animation:spin 6s linear infinite}
+.lg{position:relative;box-shadow:0 0 30px color-mix(in srgb,var(--a) 60%,transparent);background:linear-gradient(135deg,var(--a),var(--a2));animation:flo 4s ease-in-out infinite}
+.lg::before{content:"";position:absolute;inset:-5px;border-radius:19px;padding:2px;background:conic-gradient(from var(--ang),transparent 0 55%,#fff,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;animation:spin 3.5s linear infinite;opacity:.8}
+h1{font-size:22px;letter-spacing:.3px;background:linear-gradient(90deg,#fff,#ffe2bd,var(--a),#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;animation:gold 6s linear infinite}
+.pro{display:inline-block;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:2px 7px;border-radius:6px;color:#1a1208;background:linear-gradient(135deg,#ffe29a,#f6a623);vertical-align:1px;margin-left:4px}
+.greet{font-size:18px}
+.st b{font-size:22px;background:linear-gradient(135deg,#fff,var(--a));-webkit-background-clip:text;background-clip:text}
+.tabs .ind{position:absolute;top:5px;bottom:5px;left:5px;width:0;border-radius:13px;background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 4px 22px color-mix(in srgb,var(--a) 55%,transparent);transition:left .38s cubic-bezier(.3,1.25,.5,1),width .38s cubic-bezier(.3,1.25,.5,1);z-index:0}
+.tab{position:relative;overflow:hidden;z-index:1}
+.tab.on{background:none;box-shadow:none}
+.go,.sm{position:relative;overflow:hidden}
+.go{letter-spacing:.4px;box-shadow:0 10px 36px color-mix(in srgb,var(--a) 50%,transparent)}
+.go::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);transform:translateX(-120%);animation:sh 3.6s infinite}
+.go:hover{transform:translateY(-2px)}
+.rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.38);transform:scale(0);animation:rp .6s ease-out forwards;pointer-events:none}
+input:focus,select:focus,.ed:focus-within{border-color:var(--a)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 22%,transparent)!important}
+.sw input:checked+s{background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 0 14px color-mix(in srgb,var(--a) 50%,transparent)}
+.pane.on>*{animation:up .55s both}
+.pane.on>*:nth-child(2){animation-delay:.06s}.pane.on>*:nth-child(3){animation-delay:.12s}.pane.on>*:nth-child(4){animation-delay:.18s}.pane.on>*:nth-child(5){animation-delay:.24s}
+.res.show{box-shadow:0 0 0 1px rgba(0,224,198,.35),0 0 50px rgba(0,224,198,.18),0 14px 50px rgba(0,0,0,.4)}
+.cb{background:linear-gradient(135deg,rgba(0,224,198,.08),rgba(0,0,0,.5));border-color:rgba(0,224,198,.3);text-shadow:0 0 12px rgba(0,224,198,.45)}
+.sw-c::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--g);margin-right:6px;vertical-align:-1px}
+.sw-c.on{border-color:var(--a);box-shadow:0 0 0 2px color-mix(in srgb,var(--a) 35%,transparent)}
+.toast{backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
@@ -91,7 +131,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 3
 <div class="wrap">
   <div class="glass hero">
     <div class="row">
-      <div class="logo"><div class="lg">🔒</div><div><h1>LuauForge-Lock</h1><p class="sub">Secure Raw Delivery</p></div></div>
+      <div class="logo"><div class="lg">🔒</div><div><h1>LuauForge-Lock</h1><p class="sub">Secure Raw Delivery <span class="pro">PRO</span></p></div></div>
       <div class="badge" id="badge"><span class="dot"></span><span id="bt">Ready</span></div>
     </div>
     <div class="greet" id="greet"></div>
@@ -101,7 +141,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 3
   <div class="stats">
     <div class="glass st"><b id="s1">0</b><span>สคริปต์</span></div>
     <div class="glass st"><b id="s2">0</b><span>ใช้งานอยู่</span></div>
-    <div class="glass st"><b id="s3">0</b><span>ยอดเรียก</span></div>
+    <div class="glass st"><b id="s3">0</b><span>👥 ผู้ใช้ที่ออก Key</span></div>
     <div class="glass st"><b id="s4">0🔥</b><span>วันติดต่อกัน</span></div>
   </div>
 
@@ -128,7 +168,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 3
         </div>
       </div>
       <div class="ed" id="ed"><div class="ln" id="ln">1</div><textarea id="code" spellcheck="false" placeholder="-- วางโค้ด หรือลากไฟล์มาวางได้เลย&#10;print('hello from LuauForge-Lock')"></textarea></div>
-      <div class="meta"><span id="lc">0 บรรทัด</span><span id="sz">0 KB / 512 KB</span></div>
+      <div class="meta"><span id="lc">0 บรรทัด</span><span id="sz">0 KB / 1500 KB</span></div>
     </div>
     <div class="glass box">
       <div class="opt"><div><p>🛡️ บล็อกเบราว์เซอร์</p><small>ตรวจ UA / Sec-Fetch / Accept ที่เซิร์ฟเวอร์</small></div><div class="sw"><input type="checkbox" id="oBlock" checked><s></s></div></div>
@@ -175,7 +215,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 3
 <div class="toast" id="toast"></div>
 
 <script>
-const $=id=>document.getElementById(id), MAX=512*1024;
+const $=id=>document.getElementById(id), MAX=1500000;
 const K={lib:'lf_lib',api:'lf_api',streak:'lf_streak',tok:'lf_tok'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
@@ -214,10 +254,10 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
 /* ---------- editor ---------- */
 const code=$('code');
 function meta(){const v=code.value,n=v?v.split('\n').length:0,b=blen(v);
-  $('lc').textContent=n+' บรรทัด';const s=$('sz');s.textContent=(b/1024).toFixed(1)+' KB / 512 KB';s.className=b>MAX?'over':'';
+  $('lc').textContent=n+' บรรทัด';const s=$('sz');s.textContent=(b/1024).toFixed(1)+' KB / 1500 KB';s.className=b>MAX?'over':'';
   $('ln').textContent=Array.from({length:Math.max(n,1)},(_,i)=>i+1).join('\n')}
 code.oninput=meta;code.onscroll=()=>$('ln').scrollTop=code.scrollTop;
-function readFile(f){if(!f)return;if(f.size>MAX)return toast('ไฟล์ใหญ่เกิน 512 KB',1);
+function readFile(f){if(!f)return;if(f.size>MAX)return toast('ไฟล์ใหญ่เกิน 1.5 MB',1);
   const r=new FileReader();r.onload=e=>{code.value=e.target.result;if(!$('nm').value)$('nm').value=f.name.replace(/\.(lua|luau|txt)$/i,'').slice(0,40);meta();toast('โหลดไฟล์แล้ว ✓')};r.readAsText(f)}
 $('bUp').onclick=()=>$('fi').click();$('fi').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};
 $('bCl').onclick=()=>{code.value='';meta()};
@@ -226,11 +266,18 @@ const ed=$('ed');['dragenter','dragover'].forEach(v=>ed.addEventListener(v,e=>{e
 ['dragleave','drop'].forEach(v=>ed.addEventListener(v,e=>{e.preventDefault();ed.classList.remove('drop')}));
 ed.addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
 
+/* ---------- API helper ---------- */
+async function call(p,m,b){
+  const r=await fetch(api.replace(/create$/,'')+p,{method:m,headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:b?JSON.stringify(b):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||d.success===false)throw new Error(d.error||('HTTP '+r.status));
+  return d}
+
 /* ---------- create ---------- */
 $('go').onclick=async()=>{
   const c=code.value,name=$('nm').value.trim().replace(/[^\w\-. ก-๙]/g,'').slice(0,40);
   if(!c.trim())return toast('กรุณากรอกโค้ดหรืออัปโหลดไฟล์ก่อน',1);
-  if(blen(c)>MAX)return toast('โค้ดใหญ่เกิน 512 KB',1);
+  if(blen(c)>MAX)return toast('โค้ดใหญ่เกิน 1.5 MB',1);
   const opt={block:$('oBlock').checked,key:$('oKey').checked,hours:+$('oExp').value};
   const b=$('go');b.disabled=true;b.textContent='⏳ กำลังสร้าง...';
   try{
@@ -238,7 +285,7 @@ $('go').onclick=async()=>{
     if(api){const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({name,code:c,options:opt})});
       if(!r.ok)throw new Error('HTTP '+r.status);d=await r.json()}
     else{await new Promise(r=>setTimeout(r,700));const id=rid(8);d={id,url:'https://your-domain.example/raw/'+id,key:opt.key?rid(6):''}}
-    last={id:d.id,url:d.url+(d.key?'?key='+d.key:''),key:d.key||'',name:name||d.id,on:true,views:0,created:Date.now(),
+    last={id:d.id,users:[],url:d.url+(d.key?'?key='+d.key:''),key:d.key||'',name:name||d.id,on:true,views:0,created:Date.now(),
       exp:opt.hours?Date.now()+opt.hours*36e5:0,block:opt.block,code:api?'':c};
     lib.unshift(last);save();stats();
     $('ls').textContent=lsOf(last.url);$('cKey').hidden=!last.key;
@@ -268,10 +315,40 @@ function render(){
     const bs=el('div','btns');
     const mk=(t,f,cl)=>{const b=el('button','sm'+(cl?' '+cl:''),t);b.onclick=f;bs.append(b)};
     mk('Copy',()=>copy(lsOf(x.url)));
-    if(x.key)mk('🔑 Key',()=>copy(x.key));
-    mk(x.on?'⏸ ปิด':'▶ เปิด',()=>{x.on=!x.on;save();stats();render()});
-    mk('🗑️',()=>{if(confirm('ลบ "'+x.name+'" ?')){lib=lib.filter(y=>y!==x);save();stats();render()}},'dg');
-    c.append(bs);box.append(c)});
+    if(x.key)mk('👥 ผู้ใช้ ('+(x.users||[]).length+')',()=>{x.open=!x.open;render()});
+    mk(x.on?'⏸ ปิด':'▶ เปิด',async()=>{
+      if(api){try{await call('toggle/'+x.id,'POST',{})}catch(e){return toast('ไม่สำเร็จ: '+e.message,1)}}
+      x.on=!x.on;save();stats();render()});
+    mk('🗑️',async()=>{
+      if(!confirm('ลบ "'+x.name+'" ?'))return;
+      if(api){try{await call('script/'+x.id,'DELETE')}catch(e){return toast('ลบไม่สำเร็จ: '+e.message,1)}}
+      lib=lib.filter(y=>y!==x);save();stats();render()},'dg');
+    c.append(bs);
+    if(x.open&&x.key){
+      const base=x.url.split('?')[0],pn=el('div');pn.style.marginTop='10px';
+      const add=el('button','sm','➕ ออก Key ให้ผู้ใช้ใหม่');
+      add.onclick=async()=>{
+        const label=(prompt('ชื่อ/Label ผู้ใช้ (เช่น ชื่อ Discord)')||'').trim();
+        if(!label)return;
+        try{
+          const d=api?await call('keys/'+x.id,'POST',{label}):{uid:rid(4),key:rid(4)+'.'+rid(10)};
+          (x.users=x.users||[]).push({label,uid:d.uid,key:d.key,revoked:false});save();
+          copy(lsOf(base+'?key='+d.key));toast('ออก Key แล้ว คัดลอก loadstring ให้เลย');render()
+        }catch(e){toast('ไม่สำเร็จ: '+e.message,1)}};
+      pn.append(add);
+      (x.users||[]).forEach(u=>{
+        const row=el('div','usr');row.append(el('span','',(u.revoked?'🚫 ':'🔑 ')+u.label+' • '+u.uid));
+        const g=el('div','btns');
+        const cp=el('button','sm','Copy');cp.onclick=()=>copy(lsOf(base+'?key='+u.key));g.append(cp);
+        if(!u.revoked){const rv=el('button','sm dg','เพิกถอน');
+          rv.onclick=async()=>{
+            if(!confirm('เพิกถอน key ของ "'+u.label+'" ?'))return;
+            try{if(api)await call('revoke/'+x.id,'POST',{uid:u.uid});u.revoked=true;save();render();toast('เพิกถอนแล้ว')}
+            catch(e){toast('ไม่สำเร็จ: '+e.message,1)}};
+          g.append(rv)}
+        row.append(g);pn.append(row)});
+      c.append(pn)}
+    box.append(c)});
 }
 $('q').oninput=render;
 
@@ -304,6 +381,60 @@ function confetti(){const c=$('fx'),x=c.getContext('2d');c.width=innerWidth;c.he
 
 /* ---------- init ---------- */
 badge();meta();stats();
+
+/* ===== LUXURY LAYER (JS) ===== */
+(function(){
+  // กรอบเรืองแสงหมุน
+  document.querySelectorAll('.hero,.res').forEach(e=>e.classList.add('gb'));
+
+  // สปอตไลต์ตามนิ้ว/เมาส์
+  document.addEventListener('pointermove',e=>{
+    const g=e.target.closest&&e.target.closest('.glass');if(!g)return;
+    const r=g.getBoundingClientRect();
+    g.style.setProperty('--mx',(e.clientX-r.left)+'px');g.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
+
+  // ริปเปิลตอนกดปุ่ม + สั่นเบาๆ
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest&&e.target.closest('.go,.sm,.tab');if(!b)return;
+    try{navigator.vibrate&&navigator.vibrate(6)}catch{}
+    const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),s=document.createElement('span');
+    s.className='rp';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+    b.appendChild(s);setTimeout(()=>s.remove(),650)});
+
+  // แถบเลื่อนใต้แท็บ
+  const tabs=document.querySelector('.tabs'),ind=document.createElement('i');ind.className='ind';tabs.prepend(ind);
+  function mv(){const t=document.querySelector('.tab.on');if(!t)return;ind.style.left=t.offsetLeft+'px';ind.style.width=t.offsetWidth+'px'}
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',mv));
+  addEventListener('resize',mv);addEventListener('load',mv);mv();setTimeout(mv,300);
+
+  // ตัวเลขนับขึ้น + แก้ช่อง "ผู้ใช้" ให้ตรงกับ Worker v3 (ไม่มีตัวนับ views แล้ว)
+  const _st=stats;
+  stats=function(){
+    _st();
+    $('s3').textContent=lib.reduce((a,x)=>a+(x.users||[]).length,0);
+    ['s1','s2','s3','s4'].forEach(id=>{
+      const e=$(id),txt=e.textContent,to=parseInt(txt)||0,suf=txt.replace(/^\d+/,''),from=e._v||0;e._v=to;
+      if(from===to){e.textContent=to+suf;return}
+      const t0=performance.now();
+      (function f(t){const k=Math.min((t-t0)/800,1),v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));
+        e.textContent=v+suf;if(k<1)requestAnimationFrame(f)})(t0)});
+  };
+
+  // ธีมสี
+  const TH={Sunset:['#ff5e14','#ff2a6d','#7c5cff'],Aurora:['#00e0c6','#3b82f6','#7c5cff'],Royal:['#a78bfa','#ec4899','#3b82f6'],Gold:['#fbbf24','#f97316','#ef4444']};
+  function applyTheme(n){
+    const t=TH[n]||TH.Sunset,r=document.documentElement.style;
+    r.setProperty('--a',t[0]);r.setProperty('--a2',t[1]);r.setProperty('--a3',t[2]);ls.set('lf_theme',n);
+    document.querySelectorAll('.sw-c').forEach(b=>b.classList.toggle('on',b.dataset.n===n));setTimeout(mv,0)}
+  const tb=el('div','glass box');tb.append(el('label','','🎨 ธีมสี'));
+  const g=el('div','btns');
+  Object.keys(TH).forEach(n=>{const b=el('button','sm sw-c',n);b.dataset.n=n;
+    b.style.setProperty('--g','linear-gradient(135deg,'+TH[n][0]+','+TH[n][1]+')');b.onclick=()=>applyTheme(n);g.append(b)});
+  tb.append(g);$('set').insertBefore(tb,$('set').firstChild);
+  applyTheme(ls.get('lf_theme','Sunset'));
+
+  stats();
+})();
 </script>
 </body>
 </html>
