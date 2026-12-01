@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>LuauForge-Lock ULTRA • Sovereign Control Plane</title>
+<style>
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@property --mx{syntax:'<length>';initial-value:50%;inherits:false}
+@property --my{syntax:'<length>';initial-value:0%;inherits:false}
+
+:root{
+  --bg:#07060e;
+  --bg2:#0e0c1a;
+  --glass:rgba(19,17,33,.68);
+  --glass-hi:rgba(30,27,52,.82);
+  --bd:rgba(255,255,255,.09);
+  --bd-hi:rgba(255,255,255,.2);
+  --a:#ff5e14;
+  --a2:#ff2a6d;
+  --a3:#7c5cff;
+  --t:#ffffff;
+  --m:#a59fc0;
+  --ok:#00e5c3;
+  --warn:#ffb830;
+  --err:#ff476e;
+  --radius-xl:24px;
+  --radius-lg:18px;
+  --radius-md:13px;
+  --radius-sm:9px;
+  --shadow-main:0 18px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+
+html.light{
+  --bg:#f2effa;
+  --bg2:#e8e3f5;
+  --glass:rgba(255,255,255,.8);
+  --glass-hi:rgba(255,255,255,.94);
+  --bd:rgba(18,14,38,.11);
+  --bd-hi:rgba(18,14,38,.22);
+  --t:#151226;
+  --m:#5b5575;
+  --shadow-main:0 16px 46px rgba(24,18,58,.1), inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--t);font-family:var(--font-sans);min-height:100vh;overflow-x:hidden;line-height:1.45}
+::selection{background:var(--a);color:#fff}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--a),var(--a2));border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* AMBIENT SKY & CANVAS LAYERS */
+.aurora{position:fixed;inset:0;z-index:-3;overflow:hidden;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--a3) 14%,transparent),transparent 65%)}
+.aurora i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(100px);opacity:.34;animation:fl 18s ease-in-out infinite alternate;will-change:transform}
+.aurora i:nth-child(1){background:var(--a);top:-28vmax;left:-18vmax}
+.aurora i:nth-child(2){background:var(--a3);bottom:-32vmax;right:-20vmax;animation-delay:-6s}
+.aurora i:nth-child(3){background:var(--a2);top:28%;left:32%;width:42vmax;height:42vmax;opacity:.22;animation-delay:-11s}
+.aurora::before{content:"";position:absolute;inset:0;z-index:1;opacity:.065;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.aurora::after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 35%,transparent 35%,rgba(0,0,0,.62))}
+html.light .aurora::after{background:none}
+@keyframes fl{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+
+#bg{position:fixed;inset:0;z-index:-2;pointer-events:none}
+#fx{position:fixed;inset:0;z-index:70;pointer-events:none}
+
+/* SHELL */
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(56px + env(safe-area-inset-bottom,0px))}
+
+.glass{
+  position:relative;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--a) 16%,transparent),transparent 62%),var(--glass);
+  border:1px solid var(--bd);
+  border-radius:var(--radius-lg);
+  backdrop-filter:blur(20px) saturate(140%);
+  -webkit-backdrop-filter:blur(20px) saturate(140%);
+  box-shadow:var(--shadow-main);
+  transition:transform .24s cubic-bezier(.22,1,.36,1),border-color .24s ease,box-shadow .24s ease;
+}
+.gb::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;
+  background:conic-gradient(from var(--ang),transparent 0 60%,var(--a) 78%,var(--a2) 89%,var(--ok) 96%,transparent);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:spin 6.5s linear infinite;
+}
+@keyframes spin{to{--ang:360deg}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sh{to{transform:translateX(120%)}}
+@keyframes gold{to{background-position:200% 50%}}
+@keyframes flo{50%{transform:translateY(-3px)}}
+@keyframes bl{50%{opacity:.3}}
+@keyframes rp{to{transform:scale(4);opacity:0}}
+@keyframes gr{50%{background-position:100% 50%}}
+
+/* HERO HEADER */
+.hero{padding:18px;margin-bottom:12px;overflow:hidden;animation:up .55s both}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);transform:translateX(-100%);animation:sh 5.5s infinite}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:12px;min-width:0}
+.lg{
+  position:relative;width:48px;height:48px;border-radius:15px;flex:none;
+  background:linear-gradient(135deg,var(--a),var(--a2));
+  display:grid;place-items:center;font-size:22px;
+  box-shadow:0 0 30px color-mix(in srgb,var(--a) 60%,transparent);
+  animation:flo 4s ease-in-out infinite;
+}
+.lg::before{
+  content:"";position:absolute;inset:-4px;border-radius:19px;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--ang),transparent 0 55%,#fff,transparent);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:spin 3.8s linear infinite;opacity:.85;
+}
+h1{font-size:21px;margin:0;letter-spacing:.2px;background:linear-gradient(90deg,#fff,#ffe4bd,var(--a),#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gold 6s linear infinite}
+html.light h1{background:linear-gradient(135deg,#151226,var(--a));-webkit-background-clip:text;background-clip:text}
+.sub{font-size:11px;color:var(--m);margin:2px 0 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pro{display:inline-block;font-size:9px;font-weight:800;letter-spacing:1.4px;padding:2px 7px;border-radius:6px;color:#1b1206;background:linear-gradient(135deg,#ffe59e,#f59e0b);vertical-align:1px}
+.pill-mode{font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(124,92,255,.16);color:#c7b8ff;border:1px solid rgba(124,92,255,.28)}
+html.light .pill-mode{color:#5338d4;background:rgba(124,92,255,.12)}
+
+.badge{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:6px 12px;border-radius:99px;color:var(--ok);background:rgba(0,229,195,.12);border:1px solid rgba(0,229,195,.28);cursor:pointer;flex:none}
+.badge.demo{color:var(--warn);background:rgba(255,184,48,.12);border-color:rgba(255,184,48,.32)}
+.badge.err{color:var(--err);background:rgba(255,71,110,.12);border-color:rgba(255,71,110,.32)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;animation:bl 1.6s infinite}
+
+.greet{margin:15px 0 3px;font-size:17px;font-weight:700}
+.quote{font-size:12.5px;color:var(--m);min-height:18px;transition:opacity .35s}
+
+/* TELEMETRY STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.st{padding:11px 6px;text-align:center;animation:up .55s both}
+.st:nth-child(2){animation-delay:.06s}.st:nth-child(3){animation-delay:.12s}.st:nth-child(4){animation-delay:.18s}
+.st:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--a) 45%,transparent)}
+.st b{display:block;font-size:20px;font-weight:800;background:linear-gradient(135deg,#fff,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+html.light .st b{background:linear-gradient(135deg,#151226,var(--a));-webkit-background-clip:text;background-clip:text}
+.st span{font-size:10px;color:var(--m)}
+
+/* NAVIGATION TABS */
+.tabs{display:flex;padding:5px;gap:3px;margin-bottom:12px;position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:20}
+.tabs .ind{position:absolute;top:5px;bottom:5px;left:5px;width:0;border-radius:13px;background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 4px 20px color-mix(in srgb,var(--a) 55%,transparent);transition:left .36s cubic-bezier(.3,1.25,.5,1),width .36s cubic-bezier(.3,1.25,.5,1);z-index:0;pointer-events:none}
+.tab{position:relative;z-index:1;flex:1;border:0;background:none;color:var(--m);padding:10px 3px;border-radius:13px;font-size:12px;font-weight:700;cursor:pointer;overflow:hidden;white-space:nowrap;transition:color .2s}
+.tab.on{color:#fff}
+
+.pane{display:none}.pane.on{display:block}
+.pane.on>*{animation:up .45s both}
+.pane.on>*:nth-child(2){animation-delay:.05s}.pane.on>*:nth-child(3){animation-delay:.1s}.pane.on>*:nth-child(4){animation-delay:.15s}.pane.on>*:nth-child(5){animation-delay:.2s}
+
+/* CARDS & FORMS */
+.box{padding:15px;margin-bottom:11px}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--m);margin-bottom:8px;text-transform:uppercase}
+.lbl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.lbl-row label{margin:0}
+
+input[type=text],input[type=search],input[type=password],input[type=number],select,textarea{
+  width:100%;background:rgba(8,7,15,.72);border:1px solid var(--bd);border-radius:12px;
+  color:#fff;padding:11px 12px;font-size:13px;font-family:inherit;outline:none;transition:.2s;
+}
+html.light input,html.light select,html.light textarea{background:rgba(255,255,255,.92);color:var(--t)}
+input:focus,select:focus,textarea:focus{border-color:var(--a)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 22%,transparent)!important}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:420px){.grid-2{grid-template-columns:1fr}}
+
+/* CODE EDITOR */
+.ed{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--bd);background:rgba(7,6,14,.82)}
+html.light .ed{background:rgba(255,255,255,.94)}
+.ed:focus-within{border-color:var(--a)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 22%,transparent)!important}
+.ed.drop{border-color:var(--ok)!important;box-shadow:0 0 0 3px rgba(0,229,195,.24)!important}
+.ln{padding:12px 8px;text-align:right;color:#5a5478;font:12px/1.55 var(--font-mono);user-select:none;overflow:hidden;min-width:36px;background:rgba(255,255,255,.02)}
+.ed textarea{border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;font:12px/1.55 var(--font-mono);min-height:200px;resize:vertical;white-space:pre;overflow:auto}
+
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sm{position:relative;overflow:hidden;background:rgba(255,255,255,.065);border:1px solid var(--bd);color:var(--t);padding:7px 11px;border-radius:10px;font-size:11.5px;font-weight:600;cursor:pointer;transition:.18s}
+.sm:hover{background:rgba(255,255,255,.13);border-color:var(--bd-hi)}
+.sm:active{transform:scale(.96)}
+.sm.pri{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 35%,transparent),color-mix(in srgb,var(--a2) 35%,transparent));border-color:color-mix(in srgb,var(--a) 55%,transparent)}
+.sm.dg{color:#ff9fb2;border-color:rgba(255,71,110,.25)}
+.sm.dg:hover{background:rgba(255,71,110,.22)}
+.sm.ok{color:var(--ok);border-color:rgba(0,229,195,.32);background:rgba(0,229,195,.08)}
+
+.meta{display:flex;justify-content:space-between;font-size:11px;color:var(--m);margin-top:8px}
+.over{color:var(--err);font-weight:700}
+
+/* TOGGLE SWITCHES & OPTIONS */
+.opt{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--bd);gap:12px}
+.opt:first-child{padding-top:0;border-top:0}
+.opt:last-child{padding-bottom:0}
+.opt p{margin:0;font-size:13px;font-weight:700}
+.opt small{display:block;font-size:11px;color:var(--m);margin-top:2px}
+
+.sw{position:relative;width:46px;height:26px;flex:none}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.sw s{position:absolute;inset:0;background:#2b2742;border-radius:99px;transition:.25s}
+html.light .sw s{background:#cbc5df}
+.sw s::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.sw input:checked+s{background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 0 14px color-mix(in srgb,var(--a) 55%,transparent)}
+.sw input:checked+s::after{transform:translateX(20px)}
+
+/* PRIMARY CTA */
+.go{
+  position:relative;overflow:hidden;width:100%;border:0;color:#fff;padding:16px;border-radius:15px;
+  font-size:15px;font-weight:800;letter-spacing:.4px;cursor:pointer;
+  background:linear-gradient(135deg,var(--a),var(--a2),var(--a3));background-size:200% 200%;
+  animation:gr 5s ease infinite;box-shadow:0 10px 36px color-mix(in srgb,var(--a) 48%,transparent);
+  transition:transform .16s ease,box-shadow .2s ease;
+}
+.go::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%);transform:translateX(-120%);animation:sh 3.6s infinite}
+.go:hover{transform:translateY(-2px)}
+.go:active{transform:scale(.97)}
+.go:disabled{opacity:.55;cursor:not-allowed}
+
+/* RESULT BOX */
+.res{display:none;margin-top:12px;border-color:rgba(0,229,195,.42);box-shadow:0 0 0 1px rgba(0,229,195,.25),0 0 46px rgba(0,229,195,.16),var(--shadow-main)}
+.res.show{display:block;animation:up .45s both}
+.cb{background:linear-gradient(135deg,rgba(0,229,195,.09),rgba(0,0,0,.52));border:1px solid rgba(0,229,195,.3);border-radius:12px;padding:11px 12px;font:12px/1.5 var(--font-mono);word-break:break-all;color:var(--ok);margin:10px 0}
+html.light .cb{background:rgba(0,160,136,.08);color:#007566}
+.kv-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:10px;font-size:12px}
+.kv-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.04);padding:7px 10px;border-radius:9px}
+.kv-row span:first-child{color:var(--m)}
+.kv-row code{font-family:var(--font-mono);font-size:11.5px;color:var(--t);word-break:break-all;text-align:right}
+
+/* LIBRARY & MEMBER CARDS */
+.item{padding:14px;margin-bottom:10px;animation:up .4s both}
+.item:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--a) 45%,transparent)}
+.item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.item h3{margin:0;font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .mt{font-size:11px;color:var(--m);margin:5px 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.tag{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(124,92,255,.18);color:#c7b8ff}
+.tag.on{background:rgba(0,229,195,.15);color:var(--ok)}
+.tag.off{background:rgba(255,71,110,.18);color:#ff9fb2}
+.tag.warn{background:rgba(255,184,48,.18);color:var(--warn)}
+html.light .tag{background:rgba(124,92,255,.13);color:#4f35c9}
+html.light .tag.on{background:rgba(0,160,136,.14);color:#007566}
+
+.code-drawer{margin-top:10px;padding:10px;border-radius:11px;background:rgba(6,5,12,.75);border:1px solid var(--bd)}
+.code-drawer pre{margin:0;max-height:170px;overflow:auto;font:11.5px/1.5 var(--font-mono);color:#d7d2f0;white-space:pre-wrap;word-break:break-word}
+html.light .code-drawer{background:rgba(245,243,252,.95)}
+html.light .code-drawer pre{color:#211c3b}
+
+.usr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--bd);font-size:12px}
+.usr-info{min-width:0;flex:1}
+.usr-title{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.usr-sub{font-size:10.5px;color:var(--m);font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.empty{text-align:center;color:var(--m);padding:34px 14px;font-size:13px}
+.empty div{font-size:38px;margin-bottom:8px}
+
+/* THEME SWATCHES & MODAL */
+.sw-c::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--g);margin-right:6px;vertical-align:-1px}
+.sw-c.on{border-color:var(--a);box-shadow:0 0 0 2px color-mix(in srgb,var(--a) 38%,transparent)}
+
+.modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(4,3,10,.72);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex;animation:up .22s both}
+.modal-card{width:100%;max-width:460px;padding:18px;max-height:85vh;overflow:auto}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.modal-head h3{margin:0;font-size:15px}
+
+/* RIPPLE & TOAST */
+.rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.36);transform:scale(0);animation:rp .6s ease-out forwards;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);padding:11px 18px;border-radius:13px;font-size:12.5px;font-weight:600;opacity:0;transition:.28s cubic-bezier(.22,1,.36,1);pointer-events:none;background:rgba(24,21,38,.96);color:#fff;border:1px solid var(--bd-hi);z-index:80;max-width:92%;box-shadow:0 12px 36px rgba(0,0,0,.55);backdrop-filter:blur(14px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{border-color:var(--err);color:#ffa6b8}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+<canvas id="bg"></canvas>
+<canvas id="fx"></canvas>
+
+<div class="wrap">
+  <!-- HERO HEADER -->
+  <header class="glass hero gb">
+    <div class="row">
+      <div class="logo">
+        <div class="lg">🔒</div>
+        <div>
+          <h1>LuauForge-Lock</h1>
+          <p class="sub">
+            <span>Sovereign Raw Delivery</span>
+            <span class="pro">ULTRA</span>
+            <span class="pill-mode" id="modePill">Live Hub</span>
+          </p>
+        </div>
+      </div>
+      <button class="badge" id="badge" title="คลิกเพื่อทดสอบการเชื่อมต่อ API">
+        <span class="dot"></span>
+        <span id="bt">Ready</span>
+      </button>
+    </div>
+    <div class="greet" id="greet"></div>
+    <div class="quote" id="quote"></div>
+  </header>
+
+  <!-- LIVE TELEMETRY -->
+  <section class="stats" aria-label="สถิติระบบ">
+    <div class="glass st"><b id="s1">0</b><span>สคริปต์</span></div>
+    <div class="glass st"><b id="s2">0</b><span>ใช้งานอยู่</span></div>
+    <div class="glass st"><b id="s3">0</b><span>Key ทั้งหมด</span></div>
+    <div class="glass st"><b id="s4">0🔥</b><span>วันติดต่อกัน</span></div>
+  </section>
+
+  <!-- TAB BAR -->
+  <nav class="glass tabs" role="tablist">
+    <button class="tab on" data-p="create">✨ สร้าง</button>
+    <button class="tab" data-p="lib">📚 คลัง</button>
+    <button class="tab" data-p="mem">👥 สมาชิก</button>
+    <button class="tab" data-p="set">⚙️ ตั้งค่า</button>
+  </nav>
+
+  <!-- TAB 1: CREATE -->
+  <section class="pane on" id="create">
+    <div class="glass box">
+      <div class="lbl-row">
+        <label for="nm">Script Name</label>
+        <span style="font-size:11px;color:var(--m)" id="nmCount">0/40</span>
+      </div>
+      <input type="text" id="nm" maxlength="40" placeholder="เช่น auto-farm, key-system, combat-hub...">
+    </div>
+
+    <div class="glass box">
+      <div class="lbl-row">
+        <label for="code">Code (Lua / Luau)</label>
+        <div class="btns">
+          <input type="file" id="fi" accept=".lua,.luau,.txt" hidden>
+          <button class="sm" id="bUp">📁 Upload</button>
+          <button class="sm" id="bPs">📋 Paste</button>
+          <button class="sm" id="bSample">⚡ ตัวอย่าง</button>
+          <button class="sm dg" id="bCl">Clear</button>
+        </div>
+      </div>
+      <div class="ed" id="ed">
+        <div class="ln" id="ln">1</div>
+        <textarea id="code" spellcheck="false" placeholder="-- วางโค้ด หรือลากไฟล์มาวางได้เลย&#10;print('hello from LuauForge-Lock ULTRA')"></textarea>
+      </div>
+      <div class="meta">
+        <span id="lc">0 บรรทัด</span>
+        <span id="sz">0.0 KB / 1500 KB</span>
+      </div>
+    </div>
+
+    <div class="glass box">
+      <div class="opt">
+        <div>
+          <p>🛡️ บล็อกเบราว์เซอร์</p>
+          <small>ตรวจ UA / Sec-Fetch / Accept ที่เซิร์ฟเวอร์ ป้องกันการเปิดดูตรง</small>
+        </div>
+        <div class="sw"><input type="checkbox" id="oBlock" checked><s></s></div>
+      </div>
+      <div class="opt">
+        <div>
+          <p>🔑 ต้องใช้ Key</p>
+          <small>บังคับแนบ ?key=... หรือส่ง Key ที่ถูกต้องก่อนดึงโค้ด</small>
+        </div>
+        <div class="sw"><input type="checkbox" id="oKey"><s></s></div>
+      </div>
+      <div class="opt">
+        <div>
+          <p>🧬 โหมดป้องกัน / Obfuscate</p>
+          <small>เปิดธงป้องกันและสร้าง Key ตัวอย่างอัตโนมัติเมื่อเปิด Key</small>
+        </div>
+        <div class="sw"><input type="checkbox" id="oObf" checked><s></s></div>
+      </div>
+      <div class="opt">
+        <div>
+          <p>⏳ อายุลิงก์</p>
+          <small>หมดอายุแล้วลิงก์จะระงับการใช้งานอัตโนมัติ</small>
+        </div>
+        <select id="oExp" style="width:auto">
+          <option value="0">ไม่หมดอายุ</option>
+          <option value="1">1 ชั่วโมง</option>
+          <option value="24">24 ชั่วโมง (1 วัน)</option>
+          <option value="168">168 ชั่วโมง (7 วัน)</option>
+          <option value="720">720 ชั่วโมง (30 วัน)</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="go" id="go">🚀 Create Secure Raw</button>
+
+    <div class="glass box res" id="res">
+      <div class="row" style="margin-bottom:6px">
+        <b>✅ สร้างสำเร็จพร้อมใช้งาน!</b>
+        <span class="tag on" id="resBadge">ACTIVE</span>
+      </div>
+      <div class="kv-grid" id="resMeta"></div>
+      <div class="cb" id="ls"></div>
+      <div class="btns">
+        <button class="sm pri" id="cLs">Copy loadstring</button>
+        <button class="sm" id="cUrl">Copy URL</button>
+        <button class="sm ok" id="cKey" hidden>Copy Key</button>
+        <button class="sm" id="cSnippet">Copy Luau Loader</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LIBRARY -->
+  <section class="pane" id="lib">
+    <div class="glass box">
+      <input type="search" id="q" aria-label="ค้นหาสคริปต์" placeholder="🔎 ค้นหาชื่อสคริปต์, ID หรือชื่อสมาชิก...">
+      <div class="grid-2" style="margin-top:8px">
+        <select id="srt" aria-label="เรียงลำดับ">
+          <option value="new">เรียง: ใหม่สุด</option>
+          <option value="old">เรียง: เก่าสุด</option>
+          <option value="name">เรียง: ชื่อ A-Z</option>
+          <option value="keys">เรียง: Key เยอะสุด</option>
+        </select>
+        <select id="flt" aria-label="กรองสถานะ">
+          <option value="all">สถานะ: ทั้งหมด</option>
+          <option value="on">เฉพาะที่เปิดอยู่</option>
+          <option value="off">เฉพาะที่ปิดอยู่</option>
+          <option value="key">เฉพาะที่ใช้ Key</option>
+          <option value="exp">เฉพาะที่หมดอายุ</option>
+        </select>
+      </div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <!-- TAB 3: MEMBERS & KEYS -->
+  <section class="pane" id="mem">
+    <div class="glass box">
+      <label for="bs">ออก Key รายคน / แบบกลุ่ม (สูงสุด 50 คน)</label>
+      <div class="grid-2" style="margin-bottom:8px">
+        <select id="bs" aria-label="เลือกสคริปต์"></select>
+        <select id="bh" aria-label="อายุ Key">
+          <option value="24">อายุ Key: 24 ชม.</option>
+          <option value="168">อายุ Key: 7 วัน</option>
+          <option value="720">อายุ Key: 30 วัน</option>
+          <option value="0">อายุ Key: ไม่หมดอายุ</option>
+        </select>
+      </div>
+      <textarea id="bl" rows="4" aria-label="รายชื่อสมาชิก" placeholder="1 บรรทัด = 1 คน เช่น&#10;Somchai#1234&#10;Mali_VIP&#10;Player_01"></textarea>
+      <div class="btns" style="margin-top:10px">
+        <button class="sm pri" id="bGo">🔑 ออก Key ทั้งหมด</button>
+        <button class="sm" id="bCp">📋 Copy ผลล่าสุด</button>
+        <button class="sm" id="bClrBulk">ล้างรายชื่อ</button>
+      </div>
+      <p class="sub" style="margin-top:8px">รองรับสคริปต์ที่เปิด "ต้องใช้ Key" • แปลงผลลัพธ์พร้อมส่งเป็น loadstring หรือรายการ Key ได้ทันที</p>
+    </div>
+
+    <div class="glass box">
+      <input type="search" id="mq" aria-label="ค้นหาสมาชิก" placeholder="🔎 ค้นหาชื่อสมาชิก, UID หรือสคริปต์...">
+      <div class="btns" style="margin-top:8px">
+        <button class="sm pri mflt" data-m="all">ทั้งหมด</button>
+        <button class="sm mflt" data-m="active">ใช้ได้</button>
+        <button class="sm mflt" data-m="revoked">ถูกเพิกถอน</button>
+      </div>
+    </div>
+    <div id="mlist"></div>
+  </section>
+
+  <!-- TAB 4: SETTINGS -->
+  <section class="pane" id="set">
+    <div class="glass box">
+      <label for="api">Worker / API Endpoint URL</label>
+      <input type="text" id="api" placeholder="https://script-hub.headlessballer286.workers.dev/api/create">
+      <label for="tok" style="margin-top:12px">Admin Token (Bearer Secret)</label>
+      <input type="password" id="tok" placeholder="ADMIN_TOKEN ที่ตั้งไว้ใน Cloudflare Worker" autocomplete="off">
+      <div class="btns" style="margin-top:10px">
+        <button class="sm pri" id="sApi">💾 บันทึกการเชื่อมต่อ</button>
+        <button class="sm" id="bPing">📡 ทดสอบเชื่อมต่อ (Ping)</button>
+        <button class="sm" id="bPreset">⚡ ใส่ลิงก์ Worker ของคุณ</button>
+      </div>
+      <p class="sub" id="apiStatus" style="margin-top:10px">เว้นว่าง = โหมด Demo (จำลองข้อมูลในเครื่องนี้เท่านั้น)</p>
+    </div>
+
+    <div class="glass box">
+      <label>🎨 ธีมสี & การแสดงผล</label>
+      <div class="btns" id="themeBox" style="margin-bottom:10px"></div>
+      <div class="opt">
+        <div><p>☀️ โหมดสว่าง</p><small>สลับพื้นหลังสว่างสบายตาในที่สว่าง</small></div>
+        <div class="sw"><input type="checkbox" id="oLight" aria-label="โหมดสว่าง"><s></s></div>
+      </div>
+      <div class="opt">
+        <div><p>🧘 ลดแอนิเมชัน</p><small>ลดเอฟเฟกต์เคลื่อนไหวเพื่อประหยัดแบตและเครื่องลื่นขึ้น</small></div>
+        <div class="sw"><input type="checkbox" id="oCalm" aria-label="ลดแอนิเมชัน"><s></s></div>
+      </div>
+    </div>
+
+    <div class="glass box">
+      <label>💾 สำรองและกู้คืนข้อมูล</label>
+      <div class="btns">
+        <button class="sm" id="bEx">⬇️ Export JSON</button>
+        <button class="sm" id="bIm">⬆️ Import JSON</button>
+        <button class="sm" id="bDiag">🩺 ดู Diagnostic Log</button>
+        <input type="file" id="fim" accept=".json" hidden>
+      </div>
+    </div>
+
+    <div class="glass box">
+      <label>🛡️ ข้อควรรู้ด้านความปลอดภัย</label>
+      <p class="sub" style="line-height:1.65;margin:0">
+        การบล็อกเบราว์เซอร์ช่วยคัดกรองคำขอเบื้องต้นเท่านั้น ควรเปิดใช้งานระบบ Key ที่ตรวจสอบฝั่ง Worker เสมอเพื่อความปลอดภัยระดับสูง และอย่าแชร์ Admin Token ให้บุคคลอื่น
+      </p>
+      <div class="btns" style="margin-top:12px">
+        <button class="sm dg" id="bWipe">🗑️ ล้างข้อมูลทั้งหมดในเครื่อง</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL FOR CODE / SNIPPET / LOGS -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="glass modal-card gb">
+    <div class="modal-head">
+      <h3 id="modalTitle">รายละเอียด</h3>
+      <button class="sm" id="modalClose">✕ ปิด</button>
+    </div>
+    <div id="modalBody"></div>
+    <div class="btns" style="margin-top:12px" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const MAX = 1500000;
+const DEFAULT_WORKER_URL = 'https://script-hub.headlessballer286.workers.dev/api/create';
+
+const K = {
+  lib: 'lf_ultra_lib_v1',
+  api: 'lf_ultra_api_v1',
+  tok: 'lf_ultra_tok_v1',
+  streak: 'lf_ultra_streak_v1',
+  theme: 'lf_ultra_theme_v1',
+  logs: 'lf_ultra_logs_v1'
+};
+
+const ls = {
+  get(k, d) {
+    try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }
+    catch { return d; }
+  },
+  set(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+    catch { return false; }
+  }
+};
+
+let lib = ls.get(K.lib, []);
+let api = ls.get(K.api, '');
+let tok = ls.get(K.tok, '');
+let logs = ls.get(K.logs, []);
+let last = null;
+let bulkOut = '';
+let memFilter = 'all';
+
+function addLog(type, msg) {
+  logs.unshift({ ts: new Date().toLocaleTimeString('th-TH'), type, msg });
+  if (logs.length > 40) logs.length = 40;
+  ls.set(K.logs, logs);
+}
+
+function toast(m, e) {
+  const t = $('toast');
+  t.textContent = m;
+  t.className = 'toast show' + (e ? ' err' : '');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { t.className = 'toast'; }, 2500);
+}
+
+async function copy(s) {
+  try {
+    await navigator.clipboard.writeText(s);
+    toast('คัดลอกไปยังคลิปบอร์ดแล้ว ✓');
+  } catch {
+    toast('คัดลอกอัตโนมัติไม่ได้ ลองคัดลอกด้วยตนเอง', true);
+  }
+}
+
+const blen = s => new TextEncoder().encode(s).length;
+const rid = n => {
+  const a = new Uint8Array(n);
+  crypto.getRandomValues(a);
+  return Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+};
+const el = (t, c, x) => {
+  const e = document.createElement(t);
+  if (c) e.className = c;
+  if (x != null) e.textContent = x;
+  return e;
+};
+const lsOf = u => `loadstring(game:HttpGet("${u}"))()`;
+const luaSnippetOf = (u, k) => [
+  `local URL = "${u}"`,
+  k ? `local KEY = "${k}"` : `-- ไม่ต้องใช้ Key`,
+  `local endpoint = KEY and (URL .. (URL:find("?") and "&" or "?") .. "key=" .. KEY) or URL`,
+  `local ok, src = pcall(function() return game:HttpGet(endpoint) end)`,
+  `if ok and type(src) == "string" and #src > 0 and not src:find("^Key Rejected") then`,
+  `    local fn, err = loadstring(src)`,
+  `    if type(fn) == "function" then return fn() else warn("Compile error:", err) end`,
+  `else`,
+  `    warn("LuauForge blocked or failed:", tostring(src))`,
+  `end`
+].join('\n');
+
+function save() {
+  const clean = lib.map(x => {
+    const { open, drawerOpen, ...rest } = x;
+    return rest;
+  });
+  if (!ls.set(K.lib, clean)) toast('พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม', true);
+}
+
+/* ---------- GREETING / QUOTES / STREAK ---------- */
+const hr = new Date().getHours();
+$('greet').textContent = (
+  hr < 5 ? 'ดึกแล้วนะ 🌙' :
+  hr < 12 ? 'อรุณสวัสดิ์ ☀️' :
+  hr < 17 ? 'สวัสดีตอนบ่าย 🌤️' :
+  hr < 20 ? 'สวัสดีตอนเย็น 🌇' : 'สวัสดีตอนค่ำ 🌃'
+) + ' พร้อมคุมระบบสคริปต์ระดับโปรหรือยัง?';
+
+const QUOTES = [
+  'ทุกบรรทัดโค้ดที่เขียน คือก้าวเล็กๆ ที่พาไปไกลกว่าเมื่อวาน 🚀',
+  'ระบบที่ดีไม่ต้องซับซ้อนเกินจำเป็น แค่เสถียรและปลอดภัยจริง 💪',
+  'วันนี้เก่งกว่าเมื่อวาน แค่นี้ก็ชนะแล้ว 🏆',
+  'Bug ไม่ได้ทำให้คุณแย่ มันทำให้คุณเข้าใจระบบลึกขึ้น 🐞✨',
+  'วางโครงสร้างให้แน่น แล้วค่อยขยายทีละขั้น เดี๋ยวก็ปัง 🌱',
+  'งานคุณภาพมีคนรอใช้งานเสมอ ลุยต่อได้เลย 🔥'
+];
+let qi = Math.floor(Math.random() * QUOTES.length);
+$('quote').textContent = QUOTES[qi];
+setInterval(() => {
+  const qEl = $('quote');
+  qEl.style.opacity = 0;
+  setTimeout(() => {
+    qi = (qi + 1) % QUOTES.length;
+    qEl.textContent = QUOTES[qi];
+    qEl.style.opacity = 1;
+  }, 350);
+}, 7000);
+
+function streak() {
+  const today = new Date().toDateString();
+  const y = new Date(Date.now() - 864e5).toDateString();
+  let s = ls.get(K.streak, { d: '', n: 0 });
+  if (s.d !== today) {
+    s = { d: today, n: s.d === y ? s.n + 1 : 1 };
+    ls.set(K.streak, s);
+  }
+  return s.n;
+}
+
+/* ---------- STATS & ANIMATED COUNTERS ---------- */
+function animateNum(elem, target) {
+  const suffix = elem.dataset.suf || '';
+  const from = typeof elem._val === 'number' ? elem._val : 0;
+  elem._val = target;
+  if (from === target) {
+    elem.textContent = target + suffix;
+    return;
+  }
+  const t0 = performance.now();
+  const dur = 680;
+  function step(now) {
+    const p = Math.min((now - t0) / dur, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    elem.textContent = Math.round(from + (target - from) * eased) + suffix;
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+$('s4').dataset.suf = '🔥';
+function stats() {
+  const now = Date.now();
+  const alive = lib.filter(x => x.on && (!x.exp || x.exp > now)).length;
+  const totalKeys = lib.reduce((acc, x) => acc + (x.users ? x.users.length : 0) + (x.key ? 1 : 0), 0);
+  animateNum($('s1'), lib.length);
+  animateNum($('s2'), alive);
+  animateNum($('s3'), totalKeys);
+  animateNum($('s4'), streak());
+}
+
+/* ---------- TABS & SLIDING INDICATOR ---------- */
+const tabsWrap = document.querySelector('.tabs');
+const tabIndicator = document.createElement('i');
+tabIndicator.className = 'ind';
+tabsWrap.prepend(tabIndicator);
+
+function moveIndicator() {
+  const active = document.querySelector('.tab.on');
+  if (!active) return;
+  tabIndicator.style.left = active.offsetLeft + 'px';
+  tabIndicator.style.width = active.offsetWidth + 'px';
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === btn));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === btn.dataset.p));
+    moveIndicator();
+    if (btn.dataset.p === 'lib') render();
+    if (btn.dataset.p === 'mem') renderMem();
+  };
+});
+addEventListener('resize', moveIndicator);
+addEventListener('load', moveIndicator);
+setTimeout(moveIndicator, 150);
+
+/* ---------- EDITOR & FILE DROP ---------- */
+const codeEl = $('code');
+const nmEl = $('nm');
+
+function meta() {
+  const v = codeEl.value;
+  const lines = v ? v.split('\n').length : 0;
+  const bytes = blen(v);
+  $('lc').textContent = lines + ' บรรทัด';
+  const sz = $('sz');
+  sz.textContent = (bytes / 1024).toFixed(1) + ' KB / 1500 KB';
+  sz.className = bytes > MAX ? 'over' : '';
+  $('ln').textContent = Array.from({ length: Math.max(lines, 1) }, (_, i) => i + 1).join('\n');
+  $('nmCount').textContent = `${nmEl.value.length}/40`;
+}
+
+codeEl.oninput = meta;
+nmEl.oninput = meta;
+codeEl.onscroll = () => { $('ln').scrollTop = codeEl.scrollTop; };
+
+function loadFile(file) {
+  if (!file) return;
+  if (file.size > MAX) return toast('ไฟล์ใหญ่เกิน 1.5 MB', true);
+  const reader = new FileReader();
+  reader.onload = ev => {
+    codeEl.value = ev.target.result;
+    if (!nmEl.value.trim()) {
+      nmEl.value = file.name.replace(/\.(lua|luau|txt)$/i, '').slice(0, 40);
+    }
+    meta();
+    toast('โหลดไฟล์โค้ดเรียบร้อย ✓');
+  };
+  reader.readAsText(file);
+}
+
+$('bUp').onclick = () => $('fi').click();
+$('fi').onchange = e => { loadFile(e.target.files[0]); e.target.value = ''; };
+$('bCl').onclick = () => { codeEl.value = ''; meta(); };
+$('bPs').onclick = async () => {
+  try {
+    codeEl.value = await navigator.clipboard.readText();
+    meta();
+    toast('วางโค้ดจากคลิปบอร์ดแล้ว ✓');
+  } catch {
+    toast('อ่านคลิปบอร์ดอัตโนมัติไม่ได้ ลองวางเองได้เลย', true);
+  }
+};
+$('bSample').onclick = () => {
+  if (!nmEl.value.trim()) nmEl.value = 'luauforge-demo';
+  codeEl.value = [
+    '-- LuauForge-Lock ULTRA Sample Script',
+    'local Players = game:GetService("Players")',
+    'local lp = Players.LocalPlayer',
+    'print("[LuauForge] Loaded for:", lp and lp.Name or "Executor")'
+  ].join('\n');
+  meta();
+  toast('ใส่โค้ดตัวอย่างแล้ว ✓');
+};
+
+const edBox = $('ed');
+['dragenter', 'dragover'].forEach(evt => {
+  edBox.addEventListener(evt, e => { e.preventDefault(); edBox.classList.add('drop'); });
+});
+['dragleave', 'drop'].forEach(evt => {
+  edBox.addEventListener(evt, e => { e.preventDefault(); edBox.classList.remove('drop'); });
+});
+edBox.addEventListener('drop', e => loadFile(e.dataTransfer.files[0]));
+
+/* ---------- API CLIENT & NORMALIZER ---------- */
+function getBaseOrigin() {
+  if (!api) return '';
+  return api.replace(/\/api\/create\/?$/i, '').replace(/\/create\/?$/i, '').replace(/\/+$/, '');
+}
+
+async function apiCall(path, method, body) {
+  const base = getBaseOrigin();
+  const url = path.startsWith('http') ? path : (base + path);
+  const headers = { 'Content-Type': 'application/json' };
+  if (tok) headers['Authorization'] = 'Bearer ' + tok;
+  const res = await fetch(url, {
+    method: method || 'GET',
+    headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.success === false) {
+    throw new Error(data.error || data.message || ('HTTP ' + res.status));
+  }
+  return data;
+}
+
+function normalizeCreateResponse(d, fallbackId, fallbackHours, hasKeyOpt) {
+  const id = d.id || d.scriptId || fallbackId;
+  const rawUrl = d.rawUrl || d.url || (getBaseOrigin() ? `${getBaseOrigin()}/r/${id}` : `https://luauforge.local/r/${id}`);
+  const sampleKey = (d.sampleKey && (typeof d.sampleKey === 'string' ? d.sampleKey : d.sampleKey.key)) || d.key || (hasKeyOpt ? `lf_${rid(6)}.${rid(12)}` : '');
+  const exp = d.expiresAt || (d.sampleKey && d.sampleKey.expiresAt) || (fallbackHours ? Date.now() + fallbackHours * 36e5 : 0);
+  return { id, rawUrl, sampleKey, exp };
+}
+
+/* ---------- CREATE SCRIPT ---------- */
+$('go').onclick = async () => {
+  const rawCode = codeEl.value;
+  const cleanName = nmEl.value.trim().replace(/[^\w\-. ก-๙]/g, '').slice(0, 40);
+  if (!rawCode.trim()) return toast('กรุณากรอกโค้ดหรือเลือกไฟล์ก่อน', true);
+  if (blen(rawCode) > MAX) return toast('ขนาดโค้ดเกิน 1.5 MB', true);
+
+  const hours = +$('oExp').value;
+  const useKey = $('oKey').checked;
+  const blockBrowser = $('oBlock').checked;
+  const obfuscate = $('oObf').checked;
+
+  const payload = {
+    name: cleanName || 'untitled-script',
+    code: rawCode,
+    options: {
+      key: useKey,
+      keyHours: hours || 24,
+      block: blockBrowser,
+      obfuscate: obfuscate,
+      hours: hours
+    }
+  };
+
+  const btn = $('go');
+  btn.disabled = true;
+  const prevText = btn.textContent;
+  btn.textContent = '⏳ กำลังสร้าง Secure Raw...';
+
+  try {
+    let norm;
+    const tempId = rid(8);
+    if (api) {
+      const res = await fetch(api, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { 'Authorization': 'Bearer ' + tok } : {})
+        },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false) {
+        throw new Error(json.error || ('HTTP ' + res.status));
+      }
+      norm = normalizeCreateResponse(json, tempId, hours, useKey);
+      addLog('CREATE', `Created ${norm.id} (${payload.name}) via Live API`);
+    } else {
+      await new Promise(r => setTimeout(r, 550));
+      norm = normalizeCreateResponse({}, tempId, hours, useKey);
+      addLog('DEMO', `Created ${norm.id} (${payload.name}) in Demo Mode`);
+    }
+
+    const finalUrl = norm.sampleKey
+      ? `${norm.rawUrl}${norm.rawUrl.includes('?') ? '&' : '?'}key=${norm.sampleKey}`
+      : norm.rawUrl;
+
+    const initialUsers = norm.sampleKey ? [{
+      label: 'Sample Key',
+      uid: norm.sampleKey.split('.')[0] || rid(4),
+      key: norm.sampleKey,
+      hours: hours || 24,
+      revoked: false
+    }] : [];
+
+    last = {
+      id: norm.id,
+      name: payload.name,
+      baseUrl: norm.rawUrl,
+      url: finalUrl,
+      key: norm.sampleKey,
+      keyHours: hours || 24,
+      on: true,
+      block: blockBrowser,
+      obfuscate: obfuscate,
+      created: Date.now(),
+      exp: hours ? Date.now() + hours * 36e5 : 0,
+      code: rawCode,
+      users: initialUsers
+    };
+
+    lib.unshift(last);
+    save();
+    stats();
+
+    $('ls').textContent = lsOf(last.url);
+    $('cKey').hidden = !last.key;
+    $('resMeta').innerHTML = '';
+
+    const rows = [
+      ['Script ID', last.id],
+      ['Raw Endpoint', last.baseUrl],
+      ['Access Key', last.key || 'ไม่ใช้ Key'],
+      ['Link Expiry', last.exp ? new Date(last.exp).toLocaleString('th-TH') : 'ไม่หมดอายุ']
+    ];
+    rows.forEach(([k, v]) => {
+      const r = el('div', 'kv-row');
+      r.append(el('span', '', k), el('code', '', v));
+      $('resMeta').append(r);
+    });
+
+    $('res').classList.add('show');
+    $('res').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    confetti();
+    toast('สร้างสคริปต์สำเร็จ 🎉');
+  } catch (err) {
+    addLog('ERROR', `Create failed: ${err.message}`);
+    toast('สร้างไม่สำเร็จ: ' + err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = prevText;
+  }
+};
+
+$('cLs').onclick = () => last && copy(lsOf(last.url));
+$('cUrl').onclick = () => last && copy(last.url);
+$('cKey').onclick = () => last && last.key && copy(last.key);
+$('cSnippet').onclick = () => last && copy(luaSnippetOf(last.baseUrl || last.url, last.key));
+
+/* ---------- LIBRARY RENDER ---------- */
+function ago(t) {
+  const m = Math.floor((Date.now() - t) / 6e4);
+  if (m < 1) return 'เมื่อสักครู่';
+  if (m < 60) return m + ' นาทีที่แล้ว';
+  if (m < 1440) return Math.floor(m / 60) + ' ชม.ที่แล้ว';
+  return Math.floor(m / 1440) + ' วันที่แล้ว';
+}
+
+function openModal(title, bodyNode, actions) {
+  $('modalTitle').textContent = title;
+  const mb = $('modalBody');
+  mb.innerHTML = '';
+  if (typeof bodyNode === 'string') {
+    const pre = el('pre', 'cb', bodyNode);
+    mb.append(pre);
+  } else if (bodyNode) {
+    mb.append(bodyNode);
+  }
+  const ma = $('modalActions');
+  ma.innerHTML = '';
+  (actions || []).forEach(act => {
+    const b = el('button', 'sm ' + (act.cls || ''), act.label);
+    b.onclick = act.onClick;
+    ma.append(b);
+  });
+  $('modalBackdrop').classList.add('open');
+}
+
+function closeModal() {
+  $('modalBackdrop').classList.remove('open');
+}
+$('modalClose').onclick = closeModal;
+$('modalBackdrop').onclick = e => { if (e.target === $('modalBackdrop')) closeModal(); };
+
+function render() {
+  const q = $('q').value.trim().toLowerCase();
+  const sortVal = $('srt').value;
+  const fltVal = $('flt').value;
+  const box = $('list');
+  box.innerHTML = '';
+  const now = Date.now();
+
+  let items = lib.filter(x => {
+    const exp = !!(x.exp && x.exp < now);
+    const active = x.on && !exp;
+    if (fltVal === 'on' && !active) return false;
+    if (fltVal === 'off' && x.on) return false;
+    if (fltVal === 'key' && !x.key && !(x.users && x.users.length)) return false;
+    if (fltVal === 'exp' && !exp) return false;
+    if (!q) return true;
+    const hitName = (x.name || '').toLowerCase().includes(q);
+    const hitId = (x.id || '').toLowerCase().includes(q);
+    const hitUser = (x.users || []).some(u => (u.label || '').toLowerCase().includes(q) || (u.uid || '').toLowerCase().includes(q));
+    return hitName || hitId || hitUser;
+  });
+
+  if (sortVal === 'old') items = items.slice().sort((a, b) => a.created - b.created);
+  else if (sortVal === 'name') items = items.slice().sort((a, b) => a.name.localeCompare(b.name));
+  else if (sortVal === 'keys') items = items.slice().sort((a, b) => (b.users || []).length - (a.users || []).length);
+
+  if (!items.length) {
+    const e = el('div', 'glass empty');
+    e.append(el('div', '', '📭'), document.createTextNode(lib.length ? 'ไม่พบสคริปต์ที่ตรงกับเงื่อนไข' : 'ยังไม่มีสคริปต์ ไปสร้างอันแรกที่แท็บ "สร้าง" ได้เลย!'));
+    box.append(e);
+    return;
+  }
+
+  items.forEach((x, idx) => {
+    const card = el('div', 'glass item');
+    card.style.animationDelay = Math.min(idx * 0.04, 0.35) + 's';
+    const expired = !!(x.exp && x.exp < Date.now());
+
+    card.append(el('h3', '', x.name));
+    const mt = el('div', 'mt');
+    mt.append(el('span', 'tag ' + (x.on && !expired ? 'on' : expired ? 'warn' : 'off'), expired ? 'หมดอายุ' : x.on ? 'เปิดใช้งาน' : 'ปิดอยู่'));
+    if (x.key || (x.users && x.users.length)) mt.append(el('span', 'tag', '🔑 Key'));
+    if (x.block) mt.append(el('span', 'tag', '🛡️ Block'));
+    if (x.obfuscate) mt.append(el('span', 'tag', '🧬 Guard'));
+    mt.append(el('span', '', `${ago(x.created)} • 👥 ${(x.users || []).length} คน • ID: ${x.id.slice(0, 8)}`));
+    card.append(mt);
+
+    const bs = el('div', 'btns');
+    const addBtn = (label, fn, cls) => {
+      const b = el('button', 'sm' + (cls ? ' ' + cls : ''), label);
+      b.onclick = fn;
+      bs.append(b);
+    };
+
+    addBtn('Copy Loadstring', () => copy(lsOf(x.url)), 'pri');
+    addBtn('Luau Loader', () => {
+      const snip = luaSnippetOf(x.baseUrl || x.url.split('?')[0], x.key);
+      openModal(`Luau Loader • ${x.name}`, snip, [
+        { label: '📋 คัดลอกโค้ด', cls: 'pri', onClick: () => copy(snip) }
+      ]);
+    });
+    if (x.code) {
+      addBtn('ดูโค้ด', () => {
+        openModal(`Source Code • ${x.name}`, x.code, [
+          { label: '📋 คัดลอกโค้ด', cls: 'pri', onClick: () => copy(x.code) },
+          {
+            label: '📥 โหลดเข้า Editor',
+            onClick: () => {
+              nmEl.value = x.name;
+              codeEl.value = x.code;
+              meta();
+              closeModal();
+              document.querySelector('.tab[data-p="create"]').click();
+              toast('โหลดโค้ดเข้าหน้าสร้างแล้ว ✓');
+            }
+          }
+        ]);
+      });
+    }
+    addBtn('✏️ แก้ชื่อ', () => {
+      const next = (prompt('ตั้งชื่อสคริปต์ใหม่', x.name) || '').trim().replace(/[^\w\-. ก-๙]/g, '').slice(0, 40);
+      if (!next || next === x.name) return;
+      x.name = next;
+      save();
+      render();
+      toast('เปลี่ยนชื่อสคริปต์แล้ว ✓');
+    });
+    addBtn('⏳ ต่ออายุ', () => {
+      const h = +prompt('ต่ออายุลิงก์อีกกี่ชั่วโมง? (0 = ไม่หมดอายุ)', '24');
+      if (isNaN(h) || h < 0) return;
+      x.exp = h ? Math.max(x.exp || 0, Date.now()) + h * 36e5 : 0;
+      save();
+      stats();
+      render();
+      toast('อัปเดตอายุลิงก์แล้ว ✓');
+    });
+    addBtn(`👥 ผู้ใช้ (${(x.users || []).length})`, () => {
+      x.open = !x.open;
+      render();
+    });
+    addBtn(x.on ? '⏸ ปิด' : '▶ เปิด', () => {
+      x.on = !x.on;
+      save();
+      stats();
+      render();
+      toast(x.on ? 'เปิดใช้งานสคริปต์แล้ว' : 'ปิดใช้งานสคริปต์ชั่วคราว');
+    });
+    addBtn('🗑️ ลบ', () => {
+      if (!confirm(`ลบสคริปต์ "${x.name}" ออกจากรายการ?`)) return;
+      lib = lib.filter(y => y !== x);
+      save();
+      stats();
+      render();
+      toast('ลบสคริปต์แล้ว');
+    }, 'dg');
+
+    card.append(bs);
+
+    if (x.open) {
+      const base = (x.baseUrl || x.url.split('?')[0]);
+      const pn = el('div');
+      pn.style.marginTop = '11px';
+      pn.style.paddingTop = '10px';
+      pn.style.borderTop = '1px solid var(--bd)';
+
+      const quickAdd = el('button', 'sm pri', '➕ ออก Key ใหม่ให้ผู้ใช้นี้');
+      quickAdd.onclick = async () => {
+        const label = (prompt('ชื่อ / Tag ผู้ใช้ (เช่น Discord Username)') || '').trim();
+        if (!label) return;
+        const hrs = +(prompt('อายุของ Key นี้ (ชั่วโมง, 0 = ไม่หมดอายุ)', String(x.keyHours || 24)) || 24);
+        try {
+          let newKey = '';
+          let uid = rid(4);
+          if (api) {
+            const d = await apiCall('/api/issue-key', 'POST', { id: x.id, label, hours: hrs });
+            newKey = d.key || (d.data && d.data.key) || `${uid}.${rid(12)}`;
+            uid = d.uid || newKey.split('.')[0] || uid;
+            addLog('KEY', `Issued key for ${label} on ${x.id}`);
+          } else {
+            newKey = `${uid}.${rid(12)}`;
+            addLog('DEMO_KEY', `Issued demo key for ${label}`);
+          }
+          x.users = x.users || [];
+          x.users.push({ label, uid, key: newKey, hours: hrs, created: Date.now(), revoked: false });
+          save();
+          stats();
+          render();
+          copy(lsOf(`${base}?key=${newKey}`));
+          toast(`ออก Key ให้ ${label} และคัดลอก loadstring แล้ว ✓`);
+        } catch (err) {
+          toast('ออก Key ไม่สำเร็จ: ' + err.message, true);
+        }
+      };
+      pn.append(quickAdd);
+
+      (x.users || []).forEach(u => {
+        const row = el('div', 'usr');
+        const info = el('div', 'usr-info');
+        info.append(
+          el('div', 'usr-title', `${u.revoked ? '🚫' : '🔑'} ${u.label || 'User'}`),
+          el('div', 'usr-sub', `UID: ${u.uid} • ${u.hours ? u.hours + 'h' : 'ถาวร'}`)
+        );
+        const g = el('div', 'btns');
+        const cpLs = el('button', 'sm', 'Copy LS');
+        cpLs.onclick = () => copy(lsOf(`${base}?key=${u.key}`));
+        const cpKey = el('button', 'sm', 'Key');
+        cpKey.onclick = () => copy(u.key);
+        g.append(cpLs, cpKey);
+
+        if (!u.revoked) {
+          const rv = el('button', 'sm dg', 'เพิกถอน');
+          rv.onclick = () => {
+            if (!confirm(`เพิกถอน Key ของ "${u.label}" ?`)) return;
+            u.revoked = true;
+            save();
+            render();
+            toast('เพิกถอน Key แล้ว');
+          };
+          g.append(rv);
+        }
+        row.append(info, g);
+        pn.append(row);
+      });
+
+      card.append(pn);
+    }
+
+    box.append(card);
+  });
+}
+
+$('q').oninput = render;
+$('srt').onchange = render;
+$('flt').onchange = render;
+
+/* ---------- MEMBERS & BULK KEY ISSUER ---------- */
+function fillBs() {
+  const sel = $('bs');
+  const prev = sel.value;
+  sel.innerHTML = '';
+  const candidates = lib.filter(x => x.key || (x.users && x.users.length));
+  const pool = candidates.length ? candidates : lib;
+  pool.forEach(x => {
+    const opt = el('option', '', `${x.name} (${x.id.slice(0, 6)})`);
+    opt.value = x.id;
+    sel.append(opt);
+  });
+  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+document.querySelectorAll('.mflt').forEach(b => {
+  b.onclick = () => {
+    memFilter = b.dataset.m;
+    document.querySelectorAll('.mflt').forEach(x => x.classList.toggle('pri', x === b));
+    renderMem();
+  };
+});
+
+function renderMem() {
+  fillBs();
+  const q = $('mq').value.trim().toLowerCase();
+  const box = $('mlist');
+  box.innerHTML = '';
+
+  const rows = [];
+  lib.forEach(x => {
+    (x.users || []).forEach(u => {
+      rows.push({ x, u });
+    });
+  });
+
+  const filtered = rows.filter(({ x, u }) => {
+    if (memFilter === 'active' && u.revoked) return false;
+    if (memFilter === 'revoked' && !u.revoked) return false;
+    if (!q) return true;
+    return (u.label || '').toLowerCase().includes(q)
+      || (u.uid || '').toLowerCase().includes(q)
+      || (x.name || '').toLowerCase().includes(q);
+  });
+
+  if (!filtered.length) {
+    const e = el('div', 'glass empty');
+    e.append(el('div', '', '👥'), document.createTextNode(rows.length ? 'ไม่พบสมาชิกที่ตรงกับการค้นหา' : 'ยังไม่มีสมาชิกที่ออก Key ไว้'));
+    box.append(e);
+    return;
+  }
+
+  filtered.forEach(({ x, u }) => {
+    const card = el('div', 'glass item');
+    card.append(el('h3', '', `${u.revoked ? '🚫' : '🔑'} ${u.label || 'Member'}`));
+    const mt = el('div', 'mt');
+    mt.append(
+      el('span', 'tag', x.name),
+      el('span', 'tag ' + (u.revoked ? 'off' : 'on'), u.revoked ? 'ถูกเพิกถอน' : 'ใช้งานได้'),
+      el('span', '', `UID: ${u.uid}`)
+    );
+    card.append(mt);
+
+    const base = (x.baseUrl || x.url.split('?')[0]);
+    const bs = el('div', 'btns');
+    const cpLs = el('button', 'sm pri', 'Copy Loadstring');
+    cpLs.onclick = () => copy(lsOf(`${base}?key=${u.key}`));
+    const cpK = el('button', 'sm', 'Copy Key');
+    cpK.onclick = () => copy(u.key);
+    bs.append(cpLs, cpK);
+
+    if (!u.revoked) {
+      const rv = el('button', 'sm dg', 'เพิกถอน');
+      rv.onclick = () => {
+        if (!confirm(`เพิกถอน Key ของ "${u.label}" ?`)) return;
+        u.revoked = true;
+        save();
+        renderMem();
+        toast('เพิกถอน Key แล้ว');
+      };
+      bs.append(rv);
+    }
+    card.append(bs);
+    box.append(card);
+  });
+}
+
+$('mq').oninput = renderMem;
+$('bClrBulk').onclick = () => { $('bl').value = ''; toast('ล้างรายชื่อแล้ว'); };
+$('bCp').onclick = () => bulkOut ? copy(bulkOut) : toast('ยังไม่มีผลลัพธ์การออก Key ล่าสุด', true);
+
+$('bGo').onclick = async () => {
+  const targetScript = lib.find(y => y.id === $('bs').value);
+  if (!targetScript) return toast('กรุณาสร้างสคริปต์ก่อนออก Key', true);
+
+  const names = [...new Set(
+    $('bl').value.split('\n').map(s => s.trim().slice(0, 40)).filter(Boolean)
+  )];
+  if (!names.length) return toast('กรุณาใส่ชื่อสมาชิกอย่างน้อย 1 คน', true);
+  if (names.length > 50) return toast('ออก Key ได้ครั้งละไม่เกิน 50 คน', true);
+
+  const hrs = +$('bh').value;
+  const base = (targetScript.baseUrl || targetScript.url.split('?')[0]);
+  const btn = $('bGo');
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังออก Key...';
+
+  const outputLines = [];
+  let failCount = 0;
+
+  for (const label of names) {
+    try {
+      let keyVal = '';
+      let uidVal = rid(4);
+      if (api) {
+        const d = await apiCall('/api/issue-key', 'POST', { id: targetScript.id, label, hours: hrs });
+        keyVal = d.key || (d.data && d.data.key) || `${uidVal}.${rid(12)}`;
+        uidVal = d.uid || keyVal.split('.')[0] || uidVal;
+      } else {
+        keyVal = `${uidVal}.${rid(12)}`;
+      }
+      targetScript.users = targetScript.users || [];
+      targetScript.users.push({ label, uid: uidVal, key: keyVal, hours: hrs, created: Date.now(), revoked: false });
+      outputLines.push(`${label} -> ${lsOf(`${base}?key=${keyVal}`)}`);
+    } catch {
+      failCount++;
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🔑 ออก Key ทั้งหมด';
+  save();
+  stats();
+  renderMem();
+
+  bulkOut = outputLines.join('\n');
+  if (outputLines.length) {
+    copy(bulkOut);
+    confetti();
+    addLog('BULK_KEY', `Issued ${outputLines.length} keys for ${targetScript.id}`);
+  }
+  toast(
+    `ออก Key สำเร็จ ${outputLines.length} รายการ${failCount ? ` (พลาด ${failCount})` : ''}${outputLines.length ? ' • คัดลอกแล้ว' : ''}`,
+    !outputLines.length
+  );
+};
+
+/* ---------- SETTINGS, PING & THEMES ---------- */
+$('api').value = api;
+$('tok').value = tok;
+
+function syncBadge(state, label) {
+  const b = $('badge');
+  b.classList.remove('demo', 'err');
+  if (state === 'demo') b.classList.add('demo');
+  else if (state === 'err') b.classList.add('err');
+  $('bt').textContent = label;
+  $('modePill').textContent = api ? 'Live Hub' : 'Demo Sandbox';
+  $('apiStatus').textContent = api
+    ? `เชื่อมต่อกับ: ${api}`
+    : 'โหมด Demo: สร้างลิงก์และ Key จำลองในเครื่องนี้โดยไม่ยิงเซิร์ฟเวอร์จริง';
+}
+
+function refreshConnectionStatus() {
+  if (!api) return syncBadge('demo', 'Demo');
+  syncBadge('ok', 'Live');
+}
+
+$('sApi').onclick = () => {
+  const nextApi = $('api').value.trim();
+  if (nextApi && !/^https:\/\//i.test(nextApi)) {
+    return toast('API URL ต้องขึ้นต้นด้วย https://', true);
+  }
+  api = nextApi;
+  tok = $('tok').value.trim();
+  ls.set(K.api, api);
+  ls.set(K.tok, tok);
+  refreshConnectionStatus();
+  addLog('CONFIG', api ? `Saved API: ${api}` : 'Switched to Demo Mode');
+  toast('บันทึกการตั้งค่าการเชื่อมต่อแล้ว ✓');
+};
+
+$('bPreset').onclick = () => {
+  $('api').value = DEFAULT_WORKER_URL;
+  toast('ใส่ลิงก์ Worker ของคุณแล้ว กด "บันทึกการเชื่อมต่อ" ได้เลย');
+};
+
+$('bPing').onclick = async () => {
+  const target = $('api').value.trim();
+  if (!target) return toast('โหมด Demo พร้อมใช้งานทันที (ยังไม่ได้กรอก API URL)');
+  syncBadge('demo', 'Pinging...');
+  try {
+    const base = target.replace(/\/api\/create\/?$/i, '').replace(/\/+$/, '');
+    const r = await fetch(`${base}/api/info?id=ping-check`, {
+      headers: tok ? { 'Authorization': 'Bearer ' + tok } : {}
+    });
+    syncBadge('ok', 'Online');
+    addLog('PING', `Endpoint reachable (HTTP ${r.status})`);
+    toast(`เชื่อมต่อ Worker สำเร็จ (HTTP ${r.status}) ✓`);
+  } catch (err) {
+    syncBadge('err', 'Offline');
+    addLog('PING_ERR', err.message);
+    toast('เชื่อมต่อไม่สำเร็จ: ' + err.message, true);
+  }
+};
+
+/* Themes */
+const THEMES = {
+  Sunset: ['#ff5e14', '#ff2a6d', '#7c5cff'],
+  Aurora: ['#00e5c3', '#3b82f6', '#7c5cff'],
+  Royal: ['#a78bfa', '#ec4899', '#3b82f6'],
+  Gold: ['#fbbf24', '#f97316', '#ef4444'],
+  Cyber: ['#22d3ee', '#818cf8', '#f472b6']
+};
+
+function applyTheme(name) {
+  const pal = THEMES[name] || THEMES.Sunset;
+  const root = document.documentElement.style;
+  root.setProperty('--a', pal[0]);
+  root.setProperty('--a2', pal[1]);
+  root.setProperty('--a3', pal[2]);
+  ls.set(K.theme, name);
+  document.querySelectorAll('.sw-c').forEach(b => b.classList.toggle('on', b.dataset.n === name));
+  setTimeout(moveIndicator, 0);
+}
+
+const themeBox = $('themeBox');
+Object.keys(THEMES).forEach(name => {
+  const b = el('button', 'sm sw-c', name);
+  b.dataset.n = name;
+  b.style.setProperty('--g', `linear-gradient(135deg,${THEMES[name][0]},${THEMES[name][1]})`);
+  b.onclick = () => applyTheme(name);
+  themeBox.append(b);
+});
+
+/* Display switches */
+[['oLight', 'light'], ['oCalm', 'calm']].forEach(([id, cls]) => {
+  const chk = $(id);
+  const saved = !!ls.get('lf_ultra_' + id, false);
+  chk.checked = saved;
+  document.documentElement.classList.toggle(cls, saved);
+  chk.onchange = () => {
+    ls.set('lf_ultra_' + id, chk.checked);
+    document.documentElement.classList.toggle(cls, chk.checked);
+    moveIndicator();
+  };
+});
+
+/* Backup / Import / Diagnostics / Wipe */
+$('bEx').onclick = () => {
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), scripts: lib, logs }, null, 2)], { type: 'application/json' });
+  const a = el('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'luauforge-ultra-backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('ส่งออกไฟล์สำรอง JSON แล้ว ✓');
+};
+
+$('bIm').onclick = () => $('fim').click();
+$('fim').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.scripts) ? parsed.scripts : null);
+      if (!arr) throw new Error('Invalid format');
+      const existingIds = new Set(lib.map(x => x.id));
+      const valid = arr.filter(x => x && typeof x.id === 'string' && typeof x.url === 'string' && !existingIds.has(x.id));
+      lib = valid.concat(lib);
+      save();
+      stats();
+      render();
+      toast(`นำเข้าสคริปต์ใหม่ ${valid.length} รายการ ✓`);
+    } catch {
+      toast('ไฟล์ JSON ไม่ถูกต้อง', true);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+};
+
+$('bDiag').onclick = () => {
+  const wrap = el('div');
+  if (!logs.length) {
+    wrap.append(el('p', 'sub', 'ยังไม่มีบันทึกกิจกรรมในเครื่องนี้'));
+  } else {
+    logs.slice(0, 15).forEach(entry => {
+      const row = el('div', 'kv-row');
+      row.append(el('span', '', `[${entry.ts}] ${entry.type}`), el('code', '', entry.msg));
+      wrap.append(row);
+    });
+  }
+  openModal('Diagnostic Activity Log', wrap, [
+    {
+      label: 'ล้าง Log',
+      cls: 'dg',
+      onClick: () => { logs = []; ls.set(K.logs, logs); closeModal(); toast('ล้าง Log แล้ว'); }
+    }
+  ]);
+};
+
+$('bWipe').onclick = () => {
+  if (!confirm('ยืนยันล้างข้อมูลสคริปต์และสมาชิกทั้งหมดในเครื่องนี้?')) return;
+  lib = [];
+  save();
+  stats();
+  render();
+  renderMem();
+  toast('ล้างข้อมูลทั้งหมดแล้ว');
+};
+
+/* ---------- INTERACTION POLISH (SPOTLIGHT & RIPPLE) ---------- */
+document.addEventListener('pointermove', e => {
+  const g = e.target.closest && e.target.closest('.glass');
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, { passive: true });
+
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('.go,.sm,.tab,.badge');
+  if (!b) return;
+  try { navigator.vibrate && navigator.vibrate(6); } catch {}
+  const r = b.getBoundingClientRect();
+  const d = Math.max(r.width, r.height);
+  const sp = document.createElement('span');
+  sp.className = 'rp';
+  sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(sp);
+  setTimeout(() => sp.remove(), 620);
+});
+
+/* ---------- AMBIENT PARTICLES & CONFETTI ---------- */
+(function () {
+  const c = $('bg');
+  const ctx = c.getContext('2d');
+  let w, h, pts = [];
+  function resize() {
+    w = c.width = innerWidth;
+    h = c.height = innerHeight;
+    const count = Math.min(48, Math.floor((w * h) / 24000));
+    pts = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.28,
+      vy: (Math.random() - 0.5) * 0.28
+    }));
+  }
+  resize();
+  addEventListener('resize', resize);
+  (function frame() {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      p.x = (p.x + p.vx + w) % w;
+      p.y = (p.y + p.vy + h) % h;
+      ctx.fillStyle = 'rgba(255,175,125,.5)';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+      for (let j = i + 1; j < pts.length; j++) {
+        const q = pts[j];
+        const dist = Math.hypot(p.x - q.x, p.y - q.y);
+        if (dist < 105) {
+          ctx.strokeStyle = `rgba(255,120,80,${0.13 * (1 - dist / 105)})`;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  })();
+})();
+
+function confetti() {
+  const c = $('fx');
+  const ctx = c.getContext('2d');
+  c.width = innerWidth;
+  c.height = innerHeight;
+  const colors = ['#ff5e14', '#ff2a6d', '#7c5cff', '#00e5c3', '#ffd24d'];
+  const pieces = Array.from({ length: 110 }, () => ({
+    x: innerWidth / 2,
+    y: innerHeight * 0.58,
+    vx: (Math.random() - 0.5) * 14,
+    vy: -Math.random() * 15 - 4,
+    r: Math.random() * 6 + 3,
+    col: colors[(Math.random() * colors.length) | 0],
+    a: Math.random() * Math.PI * 2
+  }));
+  let n = 0;
+  (function frame() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    pieces.forEach(p => {
+      p.vy += 0.42;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.a += 0.2;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.a);
+      ctx.fillStyle = p.col;
+      ctx.globalAlpha = Math.max(0, 1 - n / 110);
+      ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      ctx.restore();
+    });
+    if (++n < 110) requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+/* ---------- INIT ---------- */
+applyTheme(ls.get(K.theme, 'Sunset'));
+refreshConnectionStatus();
+meta();
+stats();
+</script>
+</body>
+</html>
